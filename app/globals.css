@@ -1,38 +1,60 @@
 @import "tailwindcss";
+
 @theme {
- --color-primary: #1e88e5;
- --color-primary-hover: #1667b8;
- --color-on-primary: #ffffff;
- --color-surface: #ffffff;
- --color-canvas: #f2f8ff;
- --color-canvas-strong: #bbdcff;
- --color-muted: #e6f1fb;
- --color-line: #d3e5f7;
- --color-ink: #1c1c1e;
- --color-secondary: #5b6b7c;
- --color-danger: #c62828;
- --color-success: #2e7d52;
- --radius-control: 0.9rem;
- --radius-card: 1.4rem;
- --text-display: clamp(2rem, 5vw, 3.6rem);
- --text-title: 1.375rem;
- --text-body: 1rem;
- --text-caption: 0.875rem;
- --shadow-card: 0 10px 30px rgb(30 136 229 / 0.10);
+  /* Цвета — из UI-kit KeyIn (Figma), см. DESIGN.md */
+  --color-primary: #1e88e5;
+  --color-primary-hover: #1667b8;
+  --color-on-primary: #ffffff;
+  --color-surface: #ffffff;
+  --color-canvas: #eaf4ff;
+  --color-canvas-strong: #bbdcff;
+  --color-canvas-glow: #d7e9fd;
+  --color-muted: #e6f1fb;
+  --color-line: #d3e5f7;
+  --color-ink: #1c1c1e;
+  --color-secondary: #5b6b7c;
+  --color-danger: #c62828;
+  --color-success: #2e7d52;
+  --color-halo: rgb(255 255 255 / 0.15);
+
+  /* Радиусы */
+  --radius-control: 0.9rem;
+  --radius-card: 1.4rem;
+  --radius-pill: 9999px;
+
+  /* Шкала текста */
+  --text-display: clamp(2rem, 5vw, 3.6rem);
+  --text-title: 1.375rem;
+  --text-lead: 1.125rem;
+  --text-body: 1rem;
+  --text-caption: 0.875rem;
+
+  /* Межбуквенное расстояние для капса и кодов */
+  --tracking-brand: 0.35em;
+  --tracking-title: 0.3em;
+  --tracking-label: 0.2em;
+  --tracking-code: 0.08em;
+
+  /* Тень и ширина контейнера */
+  --shadow-card: 0 10px 30px rgb(30 136 229 / 0.10);
+  --container-app: 25.125rem;
 }
+
 .app-shell {
- background: transparent;
+  background: transparent;
 }
+
 body {
- margin: 0;
- min-height: 100dvh;
- color: var(--color-ink);
- font-family: Arial, sans-serif;
- background:
-  radial-gradient(120% 55% at 50% 0%, #d7e9fd 0%, transparent 62%),
-  linear-gradient(180deg, var(--color-canvas) 0%, var(--color-canvas-strong) 58%, var(--color-canvas) 100%);
- background-attachment: fixed;
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--color-ink);
+  font-family: Arial, sans-serif;
+  background:
+    radial-gradient(120% 55% at 50% 0%, var(--color-canvas-glow) 0%, transparent 62%),
+    linear-gradient(180deg, var(--color-canvas) 0%, var(--color-canvas-strong) 58%, var(--color-canvas) 100%);
+  background-attachment: fixed;
 }
+
 * { box-sizing: border-box; }
 button, input, select, textarea { font: inherit; }
 input, select, textarea { width:100%; border:1px solid var(--color-line); border-radius:var(--radius-control); padding:0.7rem; background:var(--color-surface); }

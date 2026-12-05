@@ -12,16 +12,18 @@ import { mockTripAccount } from "@/lib/trip-account/mock";
 
 export default function Home() {
   return (
-    <main className="app-shell mx-auto flex min-h-dvh w-full max-w-[402px] flex-col gap-6 px-5 pb-10 pt-6">
-      <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <span aria-hidden="true" />
-        <span className="rounded-full border border-line bg-surface/60 px-4 py-1 text-caption tracking-[0.35em] text-secondary">
-          KEYIN
-        </span>
+    <main className="app-shell mx-auto flex min-h-dvh w-full max-w-app flex-col gap-6 px-5 pb-10 pt-6">
+      <header className="flex items-center gap-2">
+        <span aria-hidden="true" className="size-10" />
+        <div className="flex flex-1 justify-center">
+          <span className="rounded-pill border border-line bg-surface/60 px-4 py-1 text-caption tracking-brand text-secondary">
+            KEYIN
+          </span>
+        </div>
         <button
           type="button"
           aria-label="Уведомления"
-          className="flex size-10 items-center justify-center justify-self-end rounded-full bg-surface text-secondary shadow-card"
+          className="flex size-10 items-center justify-center rounded-pill bg-surface text-secondary shadow-card"
         >
           <BellIcon className="size-5" />
         </button>

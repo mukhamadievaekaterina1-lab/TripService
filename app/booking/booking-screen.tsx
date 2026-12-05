@@ -35,18 +35,18 @@ export function BookingScreen({ paid = false }: BookingScreenProps) {
         </h1>
         <p className="text-caption text-secondary">{account.hotel.address}</p>
 
-        <p className="mt-5 text-caption uppercase tracking-[0.2em] text-secondary">
+        <p className="mt-5 text-caption uppercase tracking-label text-secondary">
           Номер
         </p>
         <p className="text-display font-semibold leading-none">
           {account.room.number}
         </p>
 
-        <p className="mt-5 text-caption uppercase tracking-[0.2em] text-secondary">
+        <p className="mt-5 text-caption uppercase tracking-label text-secondary">
           Администратор отеля
         </p>
         <div className="mt-2 flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-primary">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-muted text-primary">
             <UserIcon className="size-5" />
           </span>
           <div>
@@ -58,7 +58,7 @@ export function BookingScreen({ paid = false }: BookingScreenProps) {
           </div>
           <button
             type="button"
-            className="ml-auto flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary"
+            className="ml-auto flex items-center gap-1 rounded-pill bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary"
           >
             <ChatIcon className="size-4" />
             Написать
@@ -77,7 +77,7 @@ export function BookingScreen({ paid = false }: BookingScreenProps) {
           <span className="absolute left-0 top-10 h-2 w-full -rotate-6 bg-surface" />
           <span className="absolute left-16 top-0 h-full w-2 rotate-12 bg-surface" />
           <span className="absolute bottom-6 right-0 h-2 w-full rotate-3 bg-surface" />
-          <span className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-on-primary shadow-card">
+          <span className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill bg-primary text-on-primary shadow-card">
             <MapPinIcon className="size-5" />
           </span>
         </div>
@@ -110,7 +110,7 @@ export function BookingScreen({ paid = false }: BookingScreenProps) {
 
         <div className="mt-5 rounded-control bg-canvas p-4">
           <Barcode code={account.barcode} />
-          <p className="mt-2 break-all text-center text-caption tracking-[0.08em] text-secondary">
+          <p className="mt-2 break-all text-center text-caption tracking-code text-secondary">
             {account.barcode}
           </p>
         </div>

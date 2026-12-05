@@ -18,17 +18,17 @@ export function BankCard({ card, balanceCents, compact = false }: BankCardProps)
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-white/15"
+        className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-pill bg-halo"
       />
       {compact ? null : (
-        <p className="text-caption uppercase tracking-[0.18em] opacity-90">
+        <p className="text-caption uppercase tracking-label opacity-90">
           {card.holder}
         </p>
       )}
       <p className={cn("font-semibold", compact ? "text-body" : "mt-6 text-body")}>
         KeyIn Trip Account
       </p>
-      <p className="mt-3 text-caption tracking-[0.2em] opacity-95">
+      <p className="mt-3 text-caption tracking-label opacity-95">
         {card.first4} •••• •••• {card.last4}
       </p>
       <p className="mt-3 text-display font-semibold leading-none">

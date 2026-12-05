@@ -29,7 +29,7 @@ export function ActionTile({
     <>
       <span
         className={cn(
-          "flex items-center justify-center rounded-full",
+          "flex items-center justify-center rounded-pill",
           compact ? "size-8" : "size-9",
           accent ? "bg-on-primary/20" : "bg-canvas text-primary",
         )}
