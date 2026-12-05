@@ -36,7 +36,7 @@ CI запускает эти же проверки на push/PR. E2E подни�
 
 ## Карта
 - app/page.tsx — старт; app/api/health/route.ts — серверный маршрут для Network.
-- components/course-card.tsx — компонент с props для МЗ-2, не button.tsx.
+- components/action-tile.tsx — плитка быстрого действия с props (МЗ-2), не button.tsx.
 - components/ui/button.tsx — локальная адаптация shadcn/ui на Radix с asChild.
 - app/globals.css — токены Tailwind 4 через @theme.
 - PRODUCT.md, CLAUDE.md, DESIGN.md, DECISIONS.md — заполнить под свой продукт.
