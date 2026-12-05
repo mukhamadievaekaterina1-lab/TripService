@@ -1,39 +1,56 @@
-import { CourseCard } from "@/components/course-card";
-import { Button } from "@/components/ui/button";
+import { ActionTile } from "@/components/action-tile";
+import { IdKeyCard } from "@/components/id-key-card";
+import { TripAccountCard } from "@/components/trip-account-card";
+import {
+  BellIcon,
+  DoorIcon,
+  ReceiptIcon,
+  SearchIcon,
+  WifiIcon,
+} from "@/components/icons";
+import { mockTripAccount } from "@/lib/trip-account/mock";
+
 export default function Home() {
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-caption font-semibold text-primary">
-        ТЕХНИЧЕСКАЯ ГРАМОТНОСТЬ · СТАРТОВЫЙ ПРОЕКТ
+    <main className="app-shell mx-auto flex min-h-dvh w-full max-w-[402px] flex-col gap-6 px-5 pb-10 pt-6">
+      <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <span aria-hidden="true" />
+        <span className="rounded-full border border-line bg-surface/60 px-4 py-1 text-caption tracking-[0.35em] text-secondary">
+          KEYIN
+        </span>
+        <button
+          type="button"
+          aria-label="Уведомления"
+          className="flex size-10 items-center justify-center justify-self-end rounded-full bg-surface text-secondary shadow-card"
+        >
+          <BellIcon className="size-5" />
+        </button>
+      </header>
+
+      <p className="text-body text-secondary">
+        Счёт поездки — остаток за номер можно оплатить в пару касаний.
       </p>
-      <h1 className="mt-5 text-display font-semibold">Мой цифровой продукт</h1>
-      <p className="mt-5 max-w-2xl text-body text-secondary">
-        Проект запущен. Здесь появится ваш продукт: начните с идеи, прочитайте
-        структуру и измените заголовок руками.
-      </p>
-      <section
-        className="mt-10 grid gap-5 sm:grid-cols-2"
-        aria-label="Примеры компонентов"
-      >
-        <CourseCard
-          title="Компонент с props"
-          caption="Найдите title, caption, available и compact в исходнике."
-        />
-        <CourseCard
-          title="Другой вариант"
-          caption="Вариант карточки без доступных мест."
-          available={false}
-          compact
+
+      <IdKeyCard
+        guestName={mockTripAccount.guest.name}
+        publicId={mockTripAccount.guest.publicId}
+      />
+
+      <section aria-label="Быстрые действия" className="grid grid-cols-2 gap-4">
+        <ActionTile label="Открыть номер" icon={<DoorIcon className="size-5" />} />
+        <ActionTile label="Зайти в сеть" icon={<WifiIcon className="size-5" />} />
+        <ActionTile label="Найти номер" icon={<SearchIcon className="size-5" />} />
+        <ActionTile
+          label="Счет поездки"
+          icon={<ReceiptIcon className="size-5" />}
+          accent
         />
       </section>
-      <div className="mt-8">
-        <Button asChild>
-          <a href="/api/health">Проверить серверный маршрут</a>
-        </Button>
-      </div>
-      <p className="mt-8 text-caption text-secondary">
-        Для первого запуска база и ключ модели не нужны. PRODUCT.md, CLAUDE.md и
-        DECISIONS.md заполняются на занятиях.
+
+      <TripAccountCard account={mockTripAccount} />
+
+      <p className="text-caption text-secondary">
+        Демо-данные: бронирование и счёт вымышленные, оплата не выполняется.
       </p>
     </main>
   );
