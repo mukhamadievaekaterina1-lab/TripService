@@ -78,7 +78,7 @@ export function HomeScreen({ state = "success" }: HomeScreenProps) {
 
             <section
               aria-label="Быстрые действия"
-              className="grid grid-cols-2 gap-4 md:gap-5"
+              className="grid grid-cols-2 gap-6 md:gap-5"
             >
               <ActionTile label="Открыть номер" icon={<DoorIcon className="size-5" />} />
               <ActionTile label="Зайти в сеть" icon={<WifiIcon className="size-5" />} />
