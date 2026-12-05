@@ -55,65 +55,72 @@ export function AccountScreen({ state = "success" }: AccountScreenProps) {
 
       {state === "success" ? (
         <>
-          <section className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="flex size-14 shrink-0 items-center justify-center rounded-card bg-muted text-primary"
-            >
-              <UserIcon className="size-7" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-body font-semibold">{account.guest.name}</p>
+          <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start md:gap-6">
+            <div className="flex flex-col gap-5">
+              <section className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex size-14 shrink-0 items-center justify-center rounded-card bg-muted text-primary"
+                >
+                  <UserIcon className="size-7" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-body font-semibold">{account.guest.name}</p>
+                  <p className="text-caption text-secondary">
+                    ID {account.guest.publicId} · {account.hotel.name}
+                  </p>
+                </div>
+              </section>
+
+              <BankCard card={account.card} balanceCents={account.balanceCents} />
+
               <p className="text-caption text-secondary">
-                ID {account.guest.publicId} · {account.hotel.name}
+                К оплате за номер {account.room.number}:{" "}
+                <span className="font-semibold text-ink">
+                  {formatMoney(remainingCents(account))}
+                </span>{" "}
+                до {formatDate(account.dueDate)}.
               </p>
             </div>
-          </section>
 
-          <BankCard card={account.card} balanceCents={account.balanceCents} />
-
-          <section aria-label="Действия со счётом" className="grid grid-cols-3 gap-3">
-            <ActionTile
-              compact
-              href="/account/pay"
-              label="Оплата остатка"
-              icon={<WalletIcon className="size-5" />}
-              accent
-            />
-            <ActionTile
-              compact
-              label="Возврат средств"
-              icon={<RefundIcon className="size-5" />}
-            />
-            <ActionTile
-              compact
-              label="Положить на счёт"
-              icon={<DepositIcon className="size-5" />}
-            />
-            <ActionTile
-              compact
-              label="Оплатить услугу"
-              icon={<ServiceIcon className="size-5" />}
-            />
-            <ActionTile
-              compact
-              label="История операций"
-              icon={<HistoryIcon className="size-5" />}
-            />
-            <ActionTile
-              compact
-              label="QR код на оплату"
-              icon={<QrIcon className="size-5" />}
-            />
-          </section>
-
-          <p className="text-caption text-secondary">
-            К оплате за номер {account.room.number}:{" "}
-            <span className="font-semibold text-ink">
-              {formatMoney(remainingCents(account))}
-            </span>{" "}
-            до {formatDate(account.dueDate)}.
-          </p>
+            <section
+              aria-label="Действия со счётом"
+              className="grid grid-cols-3 gap-3 md:grid-cols-2 md:gap-4"
+            >
+              <ActionTile
+                compact
+                href="/account/pay"
+                label="Оплата остатка"
+                icon={<WalletIcon className="size-5" />}
+                accent
+              />
+              <ActionTile
+                compact
+                label="Возврат средств"
+                icon={<RefundIcon className="size-5" />}
+              />
+              <ActionTile
+                compact
+                label="Положить на счёт"
+                icon={<DepositIcon className="size-5" />}
+              />
+              <ActionTile
+                compact
+                label="Оплатить услугу"
+                icon={<ServiceIcon className="size-5" />}
+              />
+              <ActionTile
+                compact
+                label="История операций"
+                icon={<HistoryIcon className="size-5" />}
+              />
+              <ActionTile
+                compact
+                label="QR код на оплату"
+                icon={<QrIcon className="size-5" />}
+              />
+            </section>
+          </div>
         </>
       ) : null}
     </AppShell>

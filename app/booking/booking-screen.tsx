@@ -59,70 +59,72 @@ export function BookingScreen({
       ) : null}
 
       {state === "success" ? (
-        <>
-          <section
-            aria-labelledby="hotel-title"
-            className="rounded-card border border-line bg-surface/85 p-5 shadow-card"
-          >
-            <h1 id="hotel-title" className="text-title font-semibold">
-              {account.hotel.name}
-            </h1>
-            <p className="text-caption text-secondary">{account.hotel.address}</p>
+        <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start md:gap-6">
+          <div className="flex flex-col gap-5">
+            <section
+              aria-labelledby="hotel-title"
+              className="rounded-card border border-line bg-surface/85 p-5 shadow-card md:p-6"
+            >
+              <h1 id="hotel-title" className="text-title font-semibold">
+                {account.hotel.name}
+              </h1>
+              <p className="text-caption text-secondary">{account.hotel.address}</p>
 
-            <p className="mt-5 text-caption uppercase tracking-label text-secondary">
-              Номер
-            </p>
-            <p className="text-display font-semibold leading-none">
-              {account.room.number}
-            </p>
+              <p className="mt-5 text-caption uppercase tracking-label text-secondary">
+                Номер
+              </p>
+              <p className="text-display font-semibold leading-none">
+                {account.room.number}
+              </p>
 
-            <p className="mt-5 text-caption uppercase tracking-label text-secondary">
-              Администратор отеля
-            </p>
-            <div className="mt-2 flex items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-muted text-primary">
-                <UserIcon className="size-5" />
-              </span>
-              <div>
-                <p className="text-body font-semibold">{account.administrator.name}</p>
-                <p className="flex items-center gap-1 text-caption text-secondary">
-                  <StarIcon className="size-3.5 text-primary" fill="currentColor" />
-                  {account.administrator.rating}
-                </p>
+              <p className="mt-5 text-caption uppercase tracking-label text-secondary">
+                Администратор отеля
+              </p>
+              <div className="mt-2 flex items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-muted text-primary">
+                  <UserIcon className="size-5" />
+                </span>
+                <div>
+                  <p className="text-body font-semibold">{account.administrator.name}</p>
+                  <p className="flex items-center gap-1 text-caption text-secondary">
+                    <StarIcon className="size-3.5 text-primary" fill="currentColor" />
+                    {account.administrator.rating}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="ml-auto flex items-center gap-1 rounded-pill bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary"
+                >
+                  <ChatIcon className="size-4" />
+                  Написать
+                </button>
               </div>
-              <button
-                type="button"
-                className="ml-auto flex items-center gap-1 rounded-pill bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary"
-              >
-                <ChatIcon className="size-4" />
-                Написать
-              </button>
-            </div>
-          </section>
+            </section>
 
-          <section
-            aria-labelledby="map-title"
-            className="rounded-card border border-line bg-surface p-5 shadow-card"
-          >
-            <div className="flex items-center justify-between">
-              <h2 id="map-title" className="text-body">
-                Местоположение
-              </h2>
-              <span className="text-caption text-primary">Открыть карту</span>
-            </div>
-            <div className="relative mt-3 h-32 overflow-hidden rounded-control bg-canvas">
-              <span className="absolute left-0 top-10 h-2 w-full -rotate-6 bg-surface" />
-              <span className="absolute left-16 top-0 h-full w-2 rotate-12 bg-surface" />
-              <span className="absolute bottom-6 right-0 h-2 w-full rotate-3 bg-surface" />
-              <span className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill bg-primary text-on-primary shadow-card">
-                <MapPinIcon className="size-5" />
-              </span>
-            </div>
-          </section>
+            <section
+              aria-labelledby="map-title"
+              className="rounded-card border border-line bg-surface p-5 shadow-card md:p-6"
+            >
+              <div className="flex items-center justify-between">
+                <h2 id="map-title" className="text-body">
+                  Местоположение
+                </h2>
+                <span className="text-caption text-primary">Открыть карту</span>
+              </div>
+              <div className="relative mt-3 h-32 overflow-hidden rounded-control bg-canvas md:h-40">
+                <span className="absolute left-0 top-10 h-2 w-full -rotate-6 bg-surface" />
+                <span className="absolute left-16 top-0 h-full w-2 rotate-12 bg-surface" />
+                <span className="absolute bottom-6 right-0 h-2 w-full rotate-3 bg-surface" />
+                <span className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill bg-primary text-on-primary shadow-card">
+                  <MapPinIcon className="size-5" />
+                </span>
+              </div>
+            </section>
+          </div>
 
           <section
             aria-labelledby="booking-title"
-            className="rounded-card border border-line bg-surface p-5 shadow-card"
+            className="rounded-card border border-line bg-surface p-5 shadow-card md:p-6"
           >
             <h2 id="booking-title" className="text-body">
               Your Booking
@@ -132,19 +134,19 @@ export function BookingScreen({
               <div className="flex items-center gap-3">
                 <CalendarIcon className="size-4 shrink-0 text-secondary" />
                 <dt className="text-secondary">Даты</dt>
-                <dd className="ml-auto font-semibold">
+                <dd className="ml-auto text-right font-semibold">
                   {formatDate(account.stay.checkIn)} — {formatDate(account.stay.checkOut)}
                 </dd>
               </div>
               <div className="flex items-center gap-3">
                 <GuestsIcon className="size-4 shrink-0 text-secondary" />
                 <dt className="text-secondary">Гости</dt>
-                <dd className="ml-auto font-semibold">{guestLabel}</dd>
+                <dd className="ml-auto text-right font-semibold">{guestLabel}</dd>
               </div>
               <div className="flex items-center gap-3">
                 <BedIcon className="size-4 shrink-0 text-secondary" />
                 <dt className="text-secondary">Тип комнаты</dt>
-                <dd className="ml-auto font-semibold">{account.room.type}</dd>
+                <dd className="ml-auto text-right font-semibold">{account.room.type}</dd>
               </div>
             </dl>
 
@@ -166,7 +168,7 @@ export function BookingScreen({
               </p>
             )}
           </section>
-        </>
+        </div>
       ) : null}
     </AppShell>
   );

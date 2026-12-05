@@ -20,7 +20,7 @@ export interface HomeScreenProps {
 
 export function HomeScreen({ state = "success" }: HomeScreenProps) {
   return (
-    <main className="app-shell mx-auto flex min-h-dvh w-full max-w-app flex-col gap-6 px-5 pb-10 pt-6">
+    <main className="app-shell mx-auto flex min-h-dvh w-full max-w-app flex-col gap-6 px-5 pb-10 pt-6 md:max-w-2xl md:gap-8 md:px-8 md:pb-14 md:pt-8 xl:max-w-4xl">
       <header className="flex items-center gap-2">
         <span aria-hidden="true" className="size-10" />
         <div className="flex flex-1 justify-center">
@@ -62,28 +62,35 @@ export function HomeScreen({ state = "success" }: HomeScreenProps) {
 
       {state === "success" ? (
         <>
-          <p className="text-body text-secondary">
-            Счёт поездки — остаток за номер можно оплатить в пару касаний.
-          </p>
+          <div className="flex flex-col gap-6 md:grid md:grid-cols-2 md:items-start md:gap-8">
+            <div className="flex flex-col gap-6">
+              <p className="text-body text-secondary">
+                Счёт поездки — остаток за номер можно оплатить в пару касаний.
+              </p>
 
-          <IdKeyCard
-            guestName={mockTripAccount.guest.name}
-            publicId={mockTripAccount.guest.publicId}
-          />
+              <IdKeyCard
+                guestName={mockTripAccount.guest.name}
+                publicId={mockTripAccount.guest.publicId}
+              />
 
-          <section aria-label="Быстрые действия" className="grid grid-cols-2 gap-4">
-            <ActionTile label="Открыть номер" icon={<DoorIcon className="size-5" />} />
-            <ActionTile label="Зайти в сеть" icon={<WifiIcon className="size-5" />} />
-            <ActionTile label="Найти номер" icon={<SearchIcon className="size-5" />} />
-            <ActionTile
-              label="Счет поездки"
-              icon={<ReceiptIcon className="size-5" />}
-              href="/account"
-              accent
-            />
-          </section>
+              <TripAccountCard account={mockTripAccount} />
+            </div>
 
-          <TripAccountCard account={mockTripAccount} />
+            <section
+              aria-label="Быстрые действия"
+              className="grid grid-cols-2 gap-4 md:gap-5"
+            >
+              <ActionTile label="Открыть номер" icon={<DoorIcon className="size-5" />} />
+              <ActionTile label="Зайти в сеть" icon={<WifiIcon className="size-5" />} />
+              <ActionTile label="Найти номер" icon={<SearchIcon className="size-5" />} />
+              <ActionTile
+                label="Счет поездки"
+                icon={<ReceiptIcon className="size-5" />}
+                href="/account"
+                accent
+              />
+            </section>
+          </div>
 
           <p className="text-caption text-secondary">
             Демо-данные: бронирование и счёт вымышленные, оплата не выполняется.

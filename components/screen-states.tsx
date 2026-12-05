@@ -9,12 +9,12 @@ export interface ScreenSkeletonProps {
 // Скелетон загрузки: те же радиусы, рамки и тень, что у настоящих карточек.
 export function ScreenSkeleton({ blocks = 3 }: ScreenSkeletonProps) {
   return (
-    <div role="status" aria-live="polite" className="flex flex-col gap-4">
+    <div role="status" aria-live="polite" className="flex w-full flex-col gap-4 md:mx-auto md:max-w-xl">
       <span className="sr-only">Загрузка данных</span>
       {Array.from({ length: blocks }, (_, index) => (
         <div
           key={index}
-          className="animate-pulse rounded-card border border-line bg-surface p-5 shadow-card"
+          className="animate-pulse rounded-card border border-line bg-surface p-5 shadow-card md:p-6"
         >
           <div className="h-4 w-24 rounded-pill bg-muted" />
           <div className="mt-3 h-8 w-2/3 rounded-control bg-muted" />
@@ -45,7 +45,7 @@ export function ScreenNotice({
   tone = "primary",
 }: ScreenNoticeProps) {
   return (
-    <section className="rounded-card border border-line bg-surface p-6 text-center shadow-card">
+    <section className="w-full rounded-card border border-line bg-surface p-6 text-center shadow-card md:mx-auto md:max-w-xl md:p-8">
       <span
         aria-hidden="true"
         className={cn(

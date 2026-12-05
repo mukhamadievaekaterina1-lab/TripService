@@ -16,7 +16,7 @@ export function AppShell({
   footer,
 }: AppShellProps) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-app flex-col gap-5 px-5 pb-10 pt-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-app flex-col gap-5 px-5 pb-10 pt-6 md:max-w-2xl md:gap-6 md:px-8 md:pb-14 md:pt-8 xl:max-w-4xl">
       <header className="flex items-center gap-3">
         {backHref ? (
           <Link
