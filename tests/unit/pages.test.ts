@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import AccountPage from "@/app/account/page";
-import PayPage from "@/app/account/pay/page";
+import { AccountScreen } from "@/app/account/account-screen";
+import { PayScreen } from "@/app/account/pay/pay-screen";
 import { BookingScreen } from "@/app/booking/booking-screen";
 
 function render(element: React.ReactElement): string {
@@ -10,7 +10,7 @@ function render(element: React.ReactElement): string {
 }
 
 test("экран счёта поездки: карта, шесть действий и остаток", () => {
-  const html = render(createElement(AccountPage));
+  const html = render(createElement(AccountScreen));
 
   expect(html).toContain("Счёт поездки");
   expect(html).toContain("KeyIn Trip Account");
@@ -27,7 +27,7 @@ test("экран счёта поездки: карта, шесть действ�
 });
 
 test("экран оплаты остатка: сумма, срок и кнопка оплаты", () => {
-  const html = render(createElement(PayPage));
+  const html = render(createElement(PayScreen));
 
   expect(html).toContain("Оплата остатка");
   expect(html).toContain("60 $");

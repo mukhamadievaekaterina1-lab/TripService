@@ -24,10 +24,30 @@
 - Штрих-код — детерминированные полосы из строки брони (`lib/trip-account/barcode.ts`), без библиотек.
 - Демо-оплата — только признак `?paid=1` в URL; баланс и остаток в моках не меняются.
 
+## Состояния экранов (КТ-2)
+Состояние приходит только из адреса `?state=`; компонент экрана остаётся синхронным и принимает `state` пропом.
+
+| Экран | Состояния | Действие в пустоте и ошибке |
+| --- | --- | --- |
+| Главная `/` | загрузка, пусто, ошибка, успех | «Открыть бронирование», «Повторить» |
+| Счёт `/account` | загрузка, пусто, ошибка, успех | «Открыть бронирование», «Повторить» |
+| Оплата `/account/pay` | форма, загрузка, ошибка отправки, успех отправки | «Пополнить счёт», «Открыть бронирование» |
+| Бронирование `/booking` | загрузка, пусто, ошибка, успех | «Вернуться на главную», «Повторить» |
+
+Пустого состояния у оплаты нет по смыслу: экран всегда открывается для конкретного счёта.
+
 ## Принятый план — до выполнения
 Файлы: `lib/trip-account/types.ts`, `mock.ts`, `calc.ts`, `barcode.ts`; `components/app-shell.tsx`, `bank-card.tsx`, `action-tile.tsx`, `barcode.tsx`, `icons.tsx`; `app/account/page.tsx`, `app/account/pay/page.tsx`, `app/booking/page.tsx`, `app/booking/booking-screen.tsx`; `tests/unit/barcode.test.ts`, `tests/unit/pages.test.ts`; `DECISIONS.md`.
 Команды: `npm run typecheck`; `npm test`; `npm run build`; `npm run dev`.
 Проверки: типы, 14 юнит-тестов, сборка 5 маршрутов, ручной проход по ссылкам в браузере.
 
+## План состояний — до выполнения
+Файлы: `lib/screen-state.ts` (разбор `?state=`); `components/screen-states.tsx` (скелетон, пустота, ошибка с действием); `app/home-screen.tsx`, `app/account/account-screen.tsx`, `app/account/pay/pay-screen.tsx` и `app/booking/booking-screen.tsx`; страницы `app/**/page.tsx` читают `searchParams` и передают состояние; тесты `screen-state.test.ts`, `states.test.ts`; таблица состояний в README.
+Команды: `npm run typecheck`; `npm test`; `npm run build`.
+Проверки: каждое состояние открывается по адресу, в пустоте и ошибке есть ссылка-действие, успех не изменился.
+
 ## Фактическая проверка — после выполнения
 `npm run typecheck` — без ошибок; `npm test` — 5 файлов, 14 тестов passed; `npm run build` — 5 маршрутов (`/`, `/account`, `/account/pay`, `/booking` динамический из-за `searchParams`, `/api/health`). В браузере пройдены все четыре адреса, ошибок в консоли нет; `/booking?paid=1` показывает отметку об оплате.
+
+## Фактическая проверка — состояния
+`npm run typecheck` — без ошибок; `npm test` — 6 файлов, 23 теста passed; `npm run build` — все четыре экрана динамические (`ƒ`) и `/api/health`; `node scripts/screenshots.mjs` снял 30 скриншотов в `docs/screens/`, горизонтального скролла нет на 375, 768 и 1440 px.
