@@ -1,4 +1,10 @@
-import { formatMoney } from "@/lib/trip-account/calc";
+import {
+  formatDate,
+  formatMoney,
+  primaryActionLabel,
+  remainingCents,
+  shortfallCents,
+} from "@/lib/trip-account/calc";
 import type { TripAccount } from "@/lib/trip-account/types";
 
 export interface TripAccountCardProps {
@@ -6,9 +12,8 @@ export interface TripAccountCardProps {
 }
 
 export function TripAccountCard({ account }: TripAccountCardProps) {
-  const paidPercent = Math.round(
-    (account.paidCents / account.totalDueCents) * 100,
-  );
+  const remaining = remainingCents(account);
+  const shortfall = shortfallCents(account);
 
   return (
     <section
@@ -16,39 +21,42 @@ export function TripAccountCard({ account }: TripAccountCardProps) {
       aria-labelledby="trip-account-title"
       className="rounded-card border border-line bg-surface p-5 shadow-card"
     >
-      <p className="text-caption text-secondary">
-        {account.hotel.name} · номер {account.room.number}
-      </p>
-      <h2 id="trip-account-title" className="mt-2 text-caption text-secondary">
-        Доступно на счету поездки
+      <p className="text-caption text-secondary">Счёт поездки</p>
+      <h2 id="trip-account-title" className="mt-1 text-title font-semibold">
+        {account.hotel.name}, номер {account.room.number}
       </h2>
-      <p className="text-display font-semibold leading-none">
-        {formatMoney(account.balanceCents)}
+      <p className="mt-1 text-caption text-secondary">
+        {account.room.type} · {formatDate(account.stay.checkIn)} —{" "}
+        {formatDate(account.stay.checkOut)}
       </p>
 
-      <div
-        className="mt-4 h-2 overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-        aria-label="Оплачено от суммы брони"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={paidPercent}
-      >
-        <div
-          className="h-full rounded-full bg-primary"
-          style={{ width: `${paidPercent}%` }}
-        />
-      </div>
-      <p className="mt-2 text-caption text-secondary">
-        Оплачено {formatMoney(account.paidCents)} из{" "}
-        {formatMoney(account.totalDueCents)}
+      <dl className="mt-4 grid grid-cols-2 gap-3">
+        <div className="rounded-control bg-canvas p-3">
+          <dt className="text-caption text-secondary">К оплате</dt>
+          <dd className="text-title font-semibold">{formatMoney(remaining)}</dd>
+        </div>
+        <div className="rounded-control bg-canvas p-3">
+          <dt className="text-caption text-secondary">На счету</dt>
+          <dd className="text-title font-semibold">
+            {formatMoney(account.balanceCents)}
+          </dd>
+        </div>
+      </dl>
+
+      <p className="mt-3 text-caption text-secondary">
+        Оплатить до {formatDate(account.dueDate)}
       </p>
+      {shortfall > 0 ? (
+        <p className="mt-1 text-caption text-danger">
+          Не хватает {formatMoney(shortfall)}
+        </p>
+      ) : null}
 
       <button
         type="button"
         className="mt-4 w-full rounded-control bg-primary px-4 py-3 text-body font-semibold text-on-primary transition-colors hover:bg-primary-hover"
       >
-        Оплатить
+        {primaryActionLabel(account)}
       </button>
     </section>
   );
