@@ -12,8 +12,12 @@ export function canPayFromBalance(account: TripAccount): boolean {
   return shortfallCents(account) === 0;
 }
 
+export function isPaid(account: TripAccount): boolean {
+  return remainingCents(account) === 0;
+}
+
 export function paymentStatus(account: TripAccount): PaymentStatus {
-  if (remainingCents(account) === 0) return "paid";
+  if (isPaid(account)) return "paid";
   return canPayFromBalance(account) ? "pending" : "insufficient";
 }
 

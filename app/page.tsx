@@ -43,6 +43,7 @@ export default function Home() {
         <ActionTile
           label="Счет поездки"
           icon={<ReceiptIcon className="size-5" />}
+          href="/account"
           accent
         />
       </section>

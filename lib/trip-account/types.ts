@@ -20,14 +20,30 @@ export interface Stay {
   checkOut: string;
 }
 
+export interface Administrator {
+  name: string;
+  rating: number;
+}
+
+export interface CardInfo {
+  first4: string;
+  last4: string;
+  holder: string;
+}
+
 export interface TripAccount {
   id: string;
   guest: Guest;
   hotel: Hotel;
   room: Room;
   stay: Stay;
+  administrator: Administrator;
+  guests: number;
+  rooms: number;
   totalDueCents: number;
   paidCents: number;
   balanceCents: number;
   dueDate: string;
+  barcode: string;
+  card: CardInfo;
 }

@@ -3,6 +3,7 @@ import {
   canPayFromBalance,
   formatDate,
   formatMoney,
+  isPaid,
   paymentStatus,
   primaryActionLabel,
   remainingCents,
@@ -36,6 +37,7 @@ test("оплаченный счёт не требует действий", () =>
     paidCents: mockTripAccount.totalDueCents,
   };
   expect(remainingCents(paid)).toBe(0);
+  expect(isPaid(paid)).toBe(true);
   expect(paymentStatus(paid)).toBe("paid");
   expect(primaryActionLabel(paid)).toBe("Оплачено");
 });
