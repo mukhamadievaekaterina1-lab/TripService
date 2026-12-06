@@ -5,6 +5,7 @@ import { BellIcon, ChevronRightIcon } from "@/components/icons";
 export interface AppShellProps {
   title: string;
   backHref?: string;
+  actions?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
 }
@@ -12,6 +13,7 @@ export interface AppShellProps {
 export function AppShell({
   title,
   backHref,
+  actions,
   children,
   footer,
 }: AppShellProps) {
@@ -32,13 +34,15 @@ export function AppShell({
         <p className="flex-1 text-center text-caption uppercase tracking-title text-secondary">
           {title}
         </p>
-        <button
-          type="button"
-          aria-label="Уведомления"
-          className="flex size-10 items-center justify-center rounded-pill bg-surface text-secondary shadow-card"
-        >
-          <BellIcon className="size-5" />
-        </button>
+        {actions ?? (
+          <button
+            type="button"
+            aria-label="Уведомления"
+            className="flex size-10 items-center justify-center rounded-pill bg-surface text-secondary shadow-card"
+          >
+            <BellIcon className="size-5" />
+          </button>
+        )}
       </header>
 
       {children}
