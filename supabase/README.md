@@ -14,6 +14,7 @@
    - `20261206000100_init.sql`
    - `20261206000200_rls.sql`
    - `20261206000300_triggers.sql`
+   - `20261206000400_views.sql`
 4. В Authentication → Users создать:
    - `tourist1@keyin.test` — с платежами;
    - `tourist2@keyin.test` — без платежей;

@@ -12,6 +12,7 @@
    - `supabase/migrations/20261206000100_init.sql`
    - `supabase/migrations/20261206000200_rls.sql`
    - `supabase/migrations/20261206000300_triggers.sql`
+   - `supabase/migrations/20261206000400_views.sql`
 4. В Authentication → Users создать трёх пользователей и записать пароли:
    - `tourist1@keyin.test` — с платежами;
    - `tourist2@keyin.test` — без платежей;
@@ -136,6 +137,16 @@ PK: `(booking_id, guest_id)`. Частичный уникальный индек
 Индексы: `payments_account_id_idx`, `payments_status_idx`, `payments_created_by_idx`.
 
 Остаток по счёту не хранится отдельным полем: он считается как `bookings.total_cents` минус сумма платежей со статусом `paid` (функция `remaining_cents`).
+
+### `payment_overview` — представление для списка
+
+`create view … with (security_invoker = true)` — представление не обходит RLS: турист видит свои строки, администратор — строки своего отеля. Отдаёт платёж вместе с отелем, номером, датами, гостем и балансом счёта, чтобы интерфейсу не делать пять запросов.
+
+### `account_overview` — представление для счёта
+
+Тот же `security_invoker = true`. Отдаёт счёт поездки вместе с бронью, номером, отелем и основным гостем, а остаток считает подзапросом по `paid`-платежам. Нужно для пустого состояния и формы нового платежа: у туриста может ещё не быть ни одного платежа, поэтому `payment_overview` для этой задачи не подходит.
+
+Доступ: `grant select to authenticated`, `revoke from anon`.
 
 ## RLS
 
