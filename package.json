@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:evals": "vitest run --config vitest.evals.config.ts",
     "test:e2e": "playwright test",
     "screenshots": "node scripts/screenshots.mjs"
   },

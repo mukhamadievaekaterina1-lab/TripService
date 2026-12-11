@@ -23,6 +23,7 @@ export interface PaymentRecord {
 
 export interface AccountRecord {
   id: string;
+  balanceCents: number;
   remainingCents: number;
   dueDate: string;
   roomNumber: string;
@@ -61,6 +62,7 @@ function mapPayment(row: Record<string, unknown>): PaymentRecord {
 function mapAccount(row: Record<string, unknown>): AccountRecord {
   return {
     id: String(row.account_id),
+    balanceCents: Number(row.balance_cents),
     remainingCents: Number(row.remaining_cents),
     dueDate: String(row.due_date),
     roomNumber: String(row.room_number),

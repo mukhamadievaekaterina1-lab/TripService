@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { AssistantPanel } from "@/components/assistant-panel";
 import { AlertIcon, InboxIcon } from "@/components/icons";
 import { PaymentCard } from "@/components/payment-card";
 import { ScreenNotice } from "@/components/screen-states";
@@ -69,6 +70,17 @@ export default async function PaymentsPage({
           </p>
         ) : null}
       </section>
+
+      {profile.role === "tourist" && account ? (
+        <section className="rounded-card border border-line bg-surface p-5 shadow-card md:p-6">
+          <h2 className="text-title font-semibold">Помощник по счёту</h2>
+          <p className="mt-1 text-caption text-secondary">
+            Спросите об остатке, сроке или статусе платежа. Ответ строится
+            только по данным вашего счёта.
+          </p>
+          <AssistantPanel />
+        </section>
+      ) : null}
 
       {actionError ? (
         <p
