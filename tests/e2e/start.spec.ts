@@ -1,11 +1,19 @@
 import { test, expect } from "@playwright/test";
-test("стартовый экран и запрос к серверу доступны без ключей", async ({
-  page,
-}) => {
+
+test("публичные экраны открываются без входа", async ({ page }) => {
+  for (const path of ["/", "/account", "/account/pay", "/booking"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), `GET ${path}`).toBe(200);
+  }
+
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Мой цифровой продукт" }),
+    page.getByRole("heading", { name: "Hilton, номер 711" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Проверить серверный маршрут" }).click();
-  await expect(page.locator("body")).toContainText('"ok":true');
+});
+
+test("серверный маршрут доступен без ключей", async ({ request }) => {
+  const response = await request.get("/api/health");
+  expect(response.ok()).toBeTruthy();
+  expect(await response.json()).toMatchObject({ ok: true, layer: "server" });
 });

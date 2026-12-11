@@ -7,4 +7,5 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 coverage/
+supabase/.temp/
 .DS_Store
