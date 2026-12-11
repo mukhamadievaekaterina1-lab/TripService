@@ -40,4 +40,4 @@
 ### Ветка / PR
 
 - Ветка: `fix/payments-stale-write`.
-- PR: заполнить ссылкой после `git push -u origin fix/payments-stale-write` и открытия PR.
+- PR: [#1 — не показывать успех, если платёж уже обработан](https://github.com/mukhamadievaekaterina1-lab/TripService/pull/1)
