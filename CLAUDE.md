@@ -11,15 +11,31 @@
 
 ## Команды
 
+Скрипты ниже совпадают с `package.json`. В PowerShell, где заблокирован `npm.ps1`, пишите `npm.cmd` вместо `npm`.
+
+| Скрипт | Команда | Что делает |
+| --- | --- | --- |
+| — | `npm ci` | установка ровно по `package-lock.json` |
+| `dev` | `npm run dev` | Next.js dev-сервер на http://localhost:3000 |
+| `build` | `npm run build` | production-сборка |
+| `start` | `npm start` | запуск собранного приложения на http://localhost:3000 |
+| `typecheck` | `npm run typecheck` | `tsc --noEmit` |
+| `test` | `npm test` | Vitest, один прогон юнит-тестов |
+| `test:watch` | `npm run test:watch` | Vitest в режиме наблюдения |
+| `test:e2e` | `npm run test:e2e` | Playwright, свой сервер на `127.0.0.1:3100` |
+| `screenshots` | `npm run screenshots` | снимки состояний в `docs/screens/`; нужен запущенный `npm run dev` |
+
+Перед первым e2e ставится браузер: `npx playwright install chromium`. Сценарные тесты читают `E2E_*` из `.env.local` / `.env.e2e`; без них они помечаются `skipped`.
+
+Supabase (CLI 3.6.0; `--remote` обязателен, иначе команда идёт в локальную базу на 54322):
+
 ```text
-npm ci                      # установка ровно по lock-файлу
-npm run dev                 # http://localhost:3000
-npm run typecheck           # tsc --noEmit
-npm test                    # vitest, unit
-npx playwright install chromium   # один раз, перед e2e
-npm run test:e2e            # playwright, свой сервер на 3100
-npm run build               # production-сборка
+npx --yes supabase link --project-ref hbksviujsyayrcannoui
+npx --yes supabase migration list --remote
+npx --yes supabase db push --remote
 ```
+
+Проверки после правок: `npm run typecheck`, `npm test`, при необходимости `npm run build` и `npm run test:e2e`.
 
 ## Режим работы агента
 
