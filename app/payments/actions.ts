@@ -111,13 +111,23 @@ export async function updatePayment(
     return { ...state, formError: "Менять платежи может только турист." };
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("payments")
     .update({ amount_cents: input.amountCents, comment: input.comment })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) {
     return { ...state, formError: humanizeError(error.message) };
+  }
+
+  // RLS-политика не пропускает строку молча: PostgREST отвечает 200 и пустым
+  // массивом, поэтому «ничего не изменилось» — это ошибка, а не успех.
+  if (!data || data.length === 0) {
+    return {
+      ...state,
+      formError: "Платёж уже обработан или недоступен. Обновите список.",
+    };
   }
 
   revalidatePath("/payments");
@@ -136,10 +146,24 @@ export async function deletePayment(formData: FormData) {
     redirect("/payments?error=" + encodeURIComponent("Не нашли платёж."));
   }
 
-  const { error } = await supabase.from("payments").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("payments")
+    .delete()
+    .eq("id", id)
+    .select("id");
+
   if (error) {
     redirect(
       "/payments?error=" + encodeURIComponent(humanizeError(error.message)),
+    );
+  }
+
+  if (!data || data.length === 0) {
+    redirect(
+      "/payments?error=" +
+        encodeURIComponent(
+          "Платёж уже обработан или удалён. Обновите список.",
+        ),
     );
   }
 
