@@ -1,6 +1,8 @@
 # KeyIn — счёт поездки и оплата остатка
 
-Турист оплачивает остаток за номер со счёта поездки, администратор отеля подтверждает платёж. Продукт и ключевой сценарий — в [PRODUCT.md](PRODUCT.md), дизайн-система — в [DESIGN.md](DESIGN.md), журнал решений — в [DECISIONS.md](DECISIONS.md).
+Турист оплачивает остаток за номер со счёта поездки, администратор отеля подтверждает платёж. На странице платежей туристу доступен помощник по счёту: он отвечает на вопросы об остатке, сроке и статусе платежа по данным счёта. Модель вызывается только с сервера, ключ в браузер не попадает.
+
+Продукт и ключевой сценарий — в [PRODUCT.md](PRODUCT.md), дизайн-система — в [DESIGN.md](DESIGN.md), журнал решений — в [DECISIONS.md](DECISIONS.md), карта файлов и вопросы защиты — в [docs/handover.md](docs/handover.md).
 
 - Прод: https://trip-service-one.vercel.app
 - Репозиторий: https://github.com/mukhamadievaekaterina1-lab/TripService
@@ -52,6 +54,7 @@ npm start       # запуск собранного приложения на ht
 | `npm run typecheck` | типы, `tsc --noEmit` |
 | `npm test` | юнит-тесты, Vitest один прогон |
 | `npm run test:watch` | юнит-тесты в режиме наблюдения |
+| `npm run test:evals` | LLM-evals: 10 запросов к реальной модели, нужны `LLM_*`; не входит в `npm test` и CI |
 | `npx playwright install chromium` | ставит браузер для e2e — один раз на машину |
 | `npm run test:e2e` | сценарные тесты Playwright; поднимает свой сервер на `127.0.0.1:3100` |
 | `npm run build` | production-сборка |
@@ -67,9 +70,23 @@ npm run test:e2e
 npm run build
 ```
 
+Если заполнены `LLM_*`, отдельно прогоняется тест-набор помощника:
+
+```text
+npm run test:evals
+```
+
+Его результаты пишутся в `docs/llm-eval-results.json`, а разбор — в [docs/llm-evals.md](docs/llm-evals.md). В `npm test` и CI этот прогон не входит: он ходит в реальную модель и требует ключ.
+
 CI (`.github/workflows/ci.yml`) выполняет те же шаги на push и pull request. E2E поднимает отдельный сервер на 3100 и не мешает `npm run dev` на 3000.
 
-Сценарные тесты входят под тестовыми пользователями и читают `E2E_*` из `.env.local` или `.env.e2e`. Без этих переменных (например, в CI) сценарные тесты помечаются `skipped`, а публичные проверки и smoke-тест выполняются. Перед прогоном демо-состояние возвращает `supabase/reset-demo.sql` (SQL Editor в Supabase).
+Сценарные тесты входят под тестовыми пользователями и читают `E2E_*` из `.env.local` или `.env.e2e`. Без этих переменных (например, в CI) сценарные тесты помечаются `skipped`, а публичные проверки и smoke-тест выполняются. Перед прогоном демо-состояние возвращает `supabase/reset-demo.sql`:
+
+```text
+npx --yes supabase db query --remote --file supabase/reset-demo.sql --yes
+```
+
+Ту же команду можно выполнить в SQL Editor в Supabase. После прогона её стоит повторить, потому что сценарий подтверждения платежа уменьшает остаток на 0,01 $.
 
 ## Переменные окружения
 
@@ -80,8 +97,9 @@ CI (`.github/workflows/ci.yml`) выполняет те же шаги на push 
 | `NEXT_PUBLIC_SUPABASE_URL` | локально, Vercel (Production + Preview) | адрес проекта Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | локально, Vercel (Production + Preview) | публичный ключ Supabase для браузера и сервера |
 | `NEXT_PUBLIC_SENTRY_DSN` | локально, Vercel (Production + Preview) | DSN приёмника ошибок, совместимого с Sentry (GlitchTip) |
-| `ANTHROPIC_API_KEY` | локально, пара 9 | серверный ключ модели; в браузер не попадает |
-| `ANTHROPIC_MODEL` | локально, пара 9 | идентификатор модели |
+| `LLM_API_URL` | локально; Vercel — чтобы помощник работал в проде | полный адрес OpenAI-совместимого `chat/completions` |
+| `LLM_API_KEY` | локально; Vercel — чтобы помощник работал в проде | серверный ключ бесплатного провайдера; в браузер не попадает |
+| `LLM_MODEL` | локально; Vercel — чтобы помощник работал в проде | идентификатор модели из каталога провайдера |
 | `E2E_TOURIST_EMAIL` | локально, только тесты | email туриста 1 (`tourist1@keyin.test`) |
 | `E2E_TOURIST_PASSWORD` | локально, только тесты | пароль туриста 1 |
 | `E2E_TOURIST2_EMAIL` | локально, только тесты | email туриста 2 (`tourist2@keyin.test`) |
@@ -89,7 +107,7 @@ CI (`.github/workflows/ci.yml`) выполняет те же шаги на push 
 | `E2E_ADMIN_EMAIL` | локально, только тесты | email администратора (`admin@keyin.test`) |
 | `E2E_ADMIN_PASSWORD` | локально, только тесты | пароль администратора |
 
-`NEXT_PUBLIC_*` вшиваются в бандл на этапе сборки: после изменения этих переменных в Vercel нужен Redeploy без кеша. `ANTHROPIC_*` зарезервированы под пару 9 и в текущем коде не читаются.
+`NEXT_PUBLIC_*` вшиваются в бандл на этапе сборки: после изменения этих переменных в Vercel нужен Redeploy без кеша. `LLM_*` читаются только на сервере (`lib/llm/client.ts`) и без префикса `NEXT_PUBLIC_` не попадают в браузерный бандл. Без них страница платежей работает, а помощник отвечает понятной ошибкой «Помощник не настроен». Бесплатные варианты провайдера и точные значения `LLM_*` — в [docs/llm-evals.md](docs/llm-evals.md#бесплатный-провайдер).
 
 ## Supabase: миграции и тестовые данные
 
@@ -119,6 +137,7 @@ npx --yes supabase db push --remote
 | `/payments/new` | турист | создать платёж по остатку |
 | `/payments/[id]/edit` | турист | изменить или удалить платёж в статусе «Ожидает» |
 | `/api/health` | все | серверный маршрут для проверки Network |
+| `/api/assistant` | турист | POST помощника: вопрос по счёту, ответ модели; только чтение |
 
 Без входа `/payments` перенаправляет на `/login`. Роль берётся из `profiles.role`, а не из адреса. Выход — кнопка «Выйти» в шапке.
 
@@ -151,11 +170,11 @@ npx --yes supabase db push --remote
 
 ## Карта репозитория
 
-- `app/` — маршруты App Router, серверные экшены и `/api/health`;
-- `components/` — `AppShell`, `ActionTile`, карточки, состояния экранов; `components/ui` — мини-кит на Radix;
-- `lib/` — Supabase-клиенты, платежи, моки и расчёты `lib/trip-account`;
+- `app/` — маршруты App Router, серверные экшены, `/api/health` и `/api/assistant`;
+- `components/` — `AppShell`, `ActionTile`, карточки, помощник, состояния экранов; `components/ui` — мини-кит на Radix;
+- `lib/` — Supabase-клиенты, платежи, моки, расчёты `lib/trip-account`, контекст помощника и клиент LLM;
 - `supabase/` — миграции, seed и `reset-demo.sql`;
-- `tests/unit`, `tests/e2e` — юнит- и сценарные проверки;
+- `tests/unit`, `tests/e2e`, `tests/evals` — юнит-проверки, сценарии Playwright и набор LLM-evals;
 - `docs/` — acceptance, баги, безопасность, схема, спецификации и скриншоты;
 - `PRODUCT.md`, `DESIGN.md`, `DECISIONS.md`, `CLAUDE.md` — продукт, дизайн, журнал решений и правила работы с кодом.
 
@@ -176,6 +195,8 @@ npx --yes supabase db push --remote
 - [docs/acceptance.md](docs/acceptance.md) — критерии «Дано / Когда / Тогда»;
 - [docs/bugs.md](docs/bugs.md) — журнал найденного бага и фикса;
 - [docs/security.md](docs/security.md) — матрица доступа и проверки в обход интерфейса;
-- [docs/schema.md](docs/schema.md) — таблицы, связи и RLS.
+- [docs/schema.md](docs/schema.md) — таблицы, связи и RLS;
+- [docs/llm-evals.md](docs/llm-evals.md) — 10 запросов к помощнику, критерии и результаты;
+- [docs/handover.md](docs/handover.md) — карта файлов, поток данных, вопросы защиты и чек-лист передачи.
 
 Не коммитьте реальные `.env`, ключи и тестовые пароли. `.env.example` содержит только имена переменных. Публикация репозитория на GitHub не заменяет деплой на Vercel.

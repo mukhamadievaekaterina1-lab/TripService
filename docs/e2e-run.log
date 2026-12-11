@@ -1,17 +1,26 @@
-﻿Лог прогона E2E: npm run test:e2e, 11.12.2026, локальный dev-сервер на 127.0.0.1:3100
 
-Running 12 tests using 1 worker
-  ok  1 [chromium] › tests\e2e\payments-auth.spec.ts:20:1 › турист входит и видит остаток по счёту (8.4s)
-  ok  2 [chromium] › tests\e2e\payments-auth.spec.ts:28:1 › неверный пароль не пускает в /payments (3.8s)
-  ok  3 [chromium] › tests\e2e\payments-auth.spec.ts:40:1 › сумма проверяется в браузере до отправки (7.0s)
-  ok  4 [chromium] › tests\e2e\payments-auth.spec.ts:59:1 › турист создаёт, правит и удаляет ожидающий платёж (12.4s)
-  ok  5 [chromium] › tests\e2e\payments-auth.spec.ts:84:1 › сумма больше остатка отклоняется сервером (6.7s)
-  ok  6 [chromium] › tests\e2e\payments-auth.spec.ts:100:1 › админ подтверждает платёж, остаток уменьшается (14.0s)
-  ok  7 [chromium] › tests\e2e\payments-auth.spec.ts:131:1 › администратор не создаёт платежи (6.0s)
-  ok  8 [chromium] › tests\e2e\payments-auth.spec.ts:139:1 › турист не открывает платёж другого гостя (20.6s)
-  ok  9 [chromium] › tests\e2e\payments-public.spec.ts:3:1 › без входа /payments перенаправляет на /login (2.2s)
-  ok 10 [chromium] › tests\e2e\payments-stale.spec.ts:19:1 › устаревшая форма редактирования не показывает ложный успех (14.5s)
-  ok 11 [chromium] › tests\e2e\start.spec.ts:3:1 › публичные экраны открываются без входа (11.0s)
-  ok 12 [chromium] › tests\e2e\start.spec.ts:15:1 › серверный маршрут доступен без ключей (666ms)
+> technical-literacy-starter@1.0.0 test:e2e
+> playwright test
 
-  12 passed (2.0m)
+
+Running 14 tests using 1 worker
+
+  ok  1 [chromium] › tests\e2e\assistant.spec.ts:9:1 › помощник получает вопрос и показывает ответ по счёту (8.8s)
+  ok  2 [chromium] › tests\e2e\assistant.spec.ts:38:1 › помощник показывает ошибку, если сервер не настроен (4.3s)
+  ok  3 [chromium] › tests\e2e\payments-auth.spec.ts:20:1 › турист входит и видит остаток по счёту (4.2s)
+  ok  4 [chromium] › tests\e2e\payments-auth.spec.ts:28:1 › неверный пароль не пускает в /payments (3.1s)
+  ok  5 [chromium] › tests\e2e\payments-auth.spec.ts:40:1 › сумма проверяется в браузере до отправки (7.1s)
+  ok  6 [chromium] › tests\e2e\payments-auth.spec.ts:59:1 › турист создаёт, правит и удаляет ожидающий платёж (12.8s)
+  ok  7 [chromium] › tests\e2e\payments-auth.spec.ts:84:1 › сумма больше остатка отклоняется сервером (6.9s)
+  ok  8 [chromium] › tests\e2e\payments-auth.spec.ts:100:1 › админ подтверждает платёж, остаток уменьшается (12.4s)
+  ok  9 [chromium] › tests\e2e\payments-auth.spec.ts:131:1 › администратор не создаёт платежи (5.2s)
+  ok 10 [chromium] › tests\e2e\payments-auth.spec.ts:139:1 › турист не открывает платёж другого гостя (17.8s)
+  ok 11 [chromium] › tests\e2e\payments-public.spec.ts:3:1 › без входа /payments перенаправляет на /login (2.1s)
+  ok 12 [chromium] › tests\e2e\payments-stale.spec.ts:19:1 › устаревшая форма редактирования не показывает ложный успех (11.9s)
+[WebServer] ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+[WebServer] ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+[WebServer] ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+  ok 13 [chromium] › tests\e2e\start.spec.ts:3:1 › публичные экраны открываются без входа (11.7s)
+  ok 14 [chromium] › tests\e2e\start.spec.ts:15:1 › серверный маршрут доступен без ключей (654ms)
+
+  14 passed (2.0m)

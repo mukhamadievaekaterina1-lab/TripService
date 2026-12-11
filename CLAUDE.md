@@ -22,6 +22,7 @@
 | `typecheck` | `npm run typecheck` | `tsc --noEmit` |
 | `test` | `npm test` | Vitest, один прогон юнит-тестов |
 | `test:watch` | `npm run test:watch` | Vitest в режиме наблюдения |
+| `test:evals` | `npm run test:evals` | LLM-evals: 10 запросов к реальной модели; нужны `LLM_*`, вне `npm test` и CI |
 | `test:e2e` | `npm run test:e2e` | Playwright, свой сервер на `127.0.0.1:3100` |
 | `screenshots` | `npm run screenshots` | снимки состояний в `docs/screens/`; нужен запущенный `npm run dev` |
 
@@ -33,9 +34,20 @@ Supabase (CLI 3.6.0; `--remote` обязателен, иначе команда 
 npx --yes supabase link --project-ref hbksviujsyayrcannoui
 npx --yes supabase migration list --remote
 npx --yes supabase db push --remote
+npx --yes supabase db query --remote --file supabase/reset-demo.sql --yes
 ```
 
-Проверки после правок: `npm run typecheck`, `npm test`, при необходимости `npm run build` и `npm run test:e2e`.
+Последняя команда возвращает демо-состояние перед e2e и после него: сценарий подтверждения платежа уменьшает остаток на 0,01 $.
+
+Проверки после правок: `npm run typecheck`, `npm test`, при необходимости `npm run build` и `npm run test:e2e`. После правок промпта, контекста или клиента LLM — ещё `npm run test:evals` при наличии ключа.
+
+## LLM-помощник
+
+- Помощник — только для туриста и только чтение: отвечает по счёту, не создаёт платежи и не меняет статусы.
+- Провайдер — бесплатный OpenAI-совместимый API (OpenRouter, Groq, Gemini, Mistral или локальный Ollama). Адрес, ключ и модель задаются только в `.env.local`: `LLM_API_URL`, `LLM_API_KEY`, `LLM_MODEL`. В браузерный код, `NEXT_PUBLIC_*`, логи и документы они не попадают.
+- Контекст модели ограничен отелем, номером, гостем, балансом, остатком, сроком и последними пятью платежами. Данные карт, чужие гости и служебные поля базы в промпт не добавляются.
+- Системный промпт и сборка контекста — в `lib/assistant/context.ts`, вызов модели — в `lib/llm/client.ts`, маршрут — `app/api/assistant/route.ts`. Не вызывать модель из клиентских компонентов.
+- Изменение промпта, контекста или модели проверяется прогоном всего набора `npm run test:evals`, а не только упавших пунктов. Результаты и провалы фиксируются в `docs/llm-evals.md` и `docs/llm-eval-results.json`.
 
 ## Режим работы агента
 
