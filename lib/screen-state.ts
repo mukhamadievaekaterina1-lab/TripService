@@ -24,3 +24,16 @@ export function readPayState(value: string | string[] | undefined): PayScreenSta
   if (raw === "loading" || raw === "error" || raw === "success") return raw;
   return "form";
 }
+
+export const llmStates = ["loading", "error", "timeout"] as const;
+
+export type LlmState = (typeof llmStates)[number];
+
+// Превью состояний помощника: ?llm=loading|error|timeout.
+// Без параметра или с неизвестным значением панель работает как обычно.
+export function readLlmState(
+  value: string | string[] | undefined,
+): LlmState | null {
+  const raw = firstValue(value);
+  return llmStates.find((state) => state === raw) ?? null;
+}

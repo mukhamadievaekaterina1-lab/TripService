@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import type { LlmState } from "@/lib/screen-state";
 
 const examples = [
   "Сколько осталось оплатить?",
@@ -9,17 +10,32 @@ const examples = [
   "Что делать после оплаты?",
 ];
 
-const inputClass =
-  "min-h-11 w-full rounded-control border border-line bg-surface px-4 py-3 text-body text-ink outline-none placeholder:text-secondary/60 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const previewErrors: Record<Exclude<LlmState, "loading">, string> = {
+  error: "Помощник не смог ответить. Попробуйте ещё раз.",
+  timeout: "Сервис модели не ответил вовремя. Попробуйте ещё раз.",
+};
 
-export function AssistantPanel() {
+const inputClass =
+  "min-h-11 w-full rounded-control border border-line bg-surface px-4 py-3 text-body text-ink outline-none placeholder:text-secondary/60 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60";
+
+export interface AssistantPanelProps {
+  preview?: LlmState | null;
+}
+
+export function AssistantPanel({ preview = null }: AssistantPanelProps) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
+  const previewMode = preview !== null;
+  const loading = pending || preview === "loading";
+  const shownError =
+    preview && preview !== "loading" ? previewErrors[preview] : error;
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (previewMode) return;
     const trimmed = question.trim();
 
     if (trimmed.length < 3) {
@@ -75,6 +91,7 @@ export function AssistantPanel() {
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Например: сколько мне осталось оплатить?"
           className={inputClass}
+          disabled={previewMode}
         />
 
         <div className="flex flex-wrap gap-2">
@@ -85,19 +102,33 @@ export function AssistantPanel() {
               variant="outline"
               size="sm"
               onClick={() => setQuestion(example)}
+              disabled={previewMode}
             >
               {example}
             </Button>
           ))}
         </div>
 
-        <Button type="submit" size="lg" disabled={pending} className="w-full md:w-auto">
-          {pending ? "Спрашиваем…" : "Спросить"}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={loading || previewMode}
+          className="w-full md:w-auto"
+        >
+          {loading ? "Спрашиваем…" : "Спросить"}
         </Button>
       </form>
 
       <div aria-live="polite">
-        {answer ? (
+        {loading ? (
+          <p
+            role="status"
+            className="rounded-control border border-line bg-canvas px-4 py-3 text-caption text-secondary"
+          >
+            Помощник готовит ответ…
+          </p>
+        ) : null}
+        {answer && !loading ? (
           <p
             role="status"
             className="rounded-control border border-line bg-canvas px-4 py-3 text-caption text-ink"
@@ -107,12 +138,12 @@ export function AssistantPanel() {
         ) : null}
       </div>
 
-      {error ? (
+      {shownError ? (
         <p
           role="alert"
           className="rounded-control border border-danger/30 bg-canvas px-4 py-3 text-caption text-danger"
         >
-          {error}
+          {shownError}
         </p>
       ) : null}
     </div>

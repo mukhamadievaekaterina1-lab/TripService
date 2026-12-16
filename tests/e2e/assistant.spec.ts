@@ -51,3 +51,40 @@ test("помощник показывает ошибку, если сервер 
 
   await expect(page.locator("p[role='alert']")).toContainText("не настроен");
 });
+
+test("помощник показывает состояния по адресу без вызова модели", async ({
+  page,
+}) => {
+  let requests = 0;
+
+  await page.route("**/api/assistant", async (route) => {
+    requests += 1;
+    await route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Запрос не должен уходить." }),
+    });
+  });
+
+  await login(page, tourist);
+
+  await page.goto("/payments?llm=loading");
+  await expect(
+    page.getByRole("button", { name: "Спрашиваем…" }),
+  ).toBeDisabled();
+  await expect(page.getByRole("status")).toContainText(
+    "Помощник готовит ответ",
+  );
+
+  await page.goto("/payments?llm=error");
+  await expect(page.locator("p[role='alert']")).toContainText(
+    "Помощник не смог ответить",
+  );
+
+  await page.goto("/payments?llm=timeout");
+  await expect(page.locator("p[role='alert']")).toContainText(
+    "не ответил вовремя",
+  );
+
+  expect(requests).toBe(0);
+});

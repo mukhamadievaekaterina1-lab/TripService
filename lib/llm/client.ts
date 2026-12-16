@@ -6,6 +6,7 @@ export interface LlmMessage {
 export type LlmErrorCode =
   | "not_configured"
   | "request_failed"
+  | "timeout"
   | "empty_response";
 
 export type LlmResult =
@@ -70,6 +71,14 @@ export async function callLlm(request: LlmRequest): Promise<LlmResult> {
   } catch (error) {
     // Диагностика остаётся в серверном логе: в ответ пользователю
     // техническая причина не попадает, ключ и тело запроса не печатаются.
+    if (error instanceof Error && error.name === "TimeoutError") {
+      console.error("LLM request timed out");
+      return {
+        ok: false,
+        code: "timeout",
+        error: "Сервис модели не ответил вовремя. Попробуйте ещё раз.",
+      };
+    }
     const reason = error instanceof Error ? error.message : String(error);
     const code =
       error instanceof Error && "cause" in error && error.cause

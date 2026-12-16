@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readPayState, readState } from "@/lib/screen-state";
+import { readLlmState, readPayState, readState } from "@/lib/screen-state";
 
 test("состояние экрана читается из параметра адреса", () => {
   expect(readState("loading")).toBe("loading");
@@ -21,4 +21,14 @@ test("у формы оплаты адрес без параметра — сам
   expect(readPayState("error")).toBe("error");
   expect(readPayState("success")).toBe("success");
   expect(readPayState("empty")).toBe("form");
+});
+
+test("состояния помощника читаются из ?llm=, без параметра — обычная панель", () => {
+  expect(readLlmState("loading")).toBe("loading");
+  expect(readLlmState("error")).toBe("error");
+  expect(readLlmState("timeout")).toBe("timeout");
+  expect(readLlmState(["error", "timeout"])).toBe("error");
+  expect(readLlmState(undefined)).toBeNull();
+  expect(readLlmState("")).toBeNull();
+  expect(readLlmState("success")).toBeNull();
 });

@@ -68,10 +68,13 @@ export async function POST(request: Request) {
   );
 
   if (!result.ok) {
-    return NextResponse.json(
-      { error: result.error },
-      { status: result.code === "not_configured" ? 503 : 502 },
-    );
+    const status =
+      result.code === "not_configured"
+        ? 503
+        : result.code === "timeout"
+          ? 504
+          : 502;
+    return NextResponse.json({ error: result.error }, { status });
   }
 
   return NextResponse.json({ answer: result.text });

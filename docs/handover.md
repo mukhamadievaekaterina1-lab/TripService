@@ -130,7 +130,7 @@ flowchart LR
 | `app/login/page.tsx` | страница входа, собирает `LoginForm`. |
 | `app/login/login-form.tsx` | клиентская форма входа и вывод ошибки. |
 | `app/payments/layout.tsx` | серверная проверка профиля для всего раздела `/payments`. |
-| `app/payments/page.tsx` | список платежей по роли, сообщения, помощник. |
+| `app/payments/page.tsx` | список платежей по роли, сообщения, помощник; читает `?llm=` и передаёт `preview`. |
 | `app/payments/new/page.tsx` | форма нового платежа, проверка остатка. |
 | `app/payments/[id]/edit/page.tsx` | редактирование ожидающего платежа. |
 | `app/payments/payment-form.tsx` | клиентская форма: проверка суммы до отправки. |
@@ -144,7 +144,7 @@ flowchart LR
 | --- | --- |
 | `components/app-shell.tsx` | общий каркас экрана: шапка, назад, контейнер. |
 | `components/action-tile.tsx` | плитка быстрого действия с props. |
-| `components/assistant-panel.tsx` | клиентская форма помощника: вопрос, загрузка, ответ, ошибка. |
+| `components/assistant-panel.tsx` | клиентская форма помощника: вопрос, загрузка, ответ, ошибка; проп `preview` для `?llm=`. |
 | `components/bank-card.tsx` | карта счёта с маской, без реальных данных. |
 | `components/barcode.tsx` | детерминированный штрих-код из строки брони. |
 | `components/delete-payment-button.tsx` | подтверждение удаления платежа. |
@@ -169,8 +169,8 @@ flowchart LR
 | `lib/assistant/answer.ts` | собирает запрос к LLM из вопроса и контекста. |
 | `lib/assistant/context.ts` | системный промпт и компактный контекст счёта. |
 | `lib/assistant/validate.ts` | длина и обрезка вопроса. |
-| `lib/llm/client.ts` | серверный вызов бесплатного OpenAI-совместимого API через `fetch`; провайдер задаётся `LLM_*`. |
-| `lib/screen-state.ts` | разбор `?state=` и допустимые состояния. |
+| `lib/llm/client.ts` | серверный вызов бесплатного OpenAI-совместимого API через `fetch`; провайдер задаётся `LLM_*`; таймаут 30 с с кодом `timeout`. |
+| `lib/screen-state.ts` | разбор `?state=` и допустимые состояния; `readLlmState` для `?llm=`. |
 | `lib/supabase/client.ts` | браузерный клиент Supabase. |
 | `lib/supabase/server.ts` | серверный клиент Supabase с cookies. |
 | `lib/supabase/env.ts` | чтение и проверка `NEXT_PUBLIC_SUPABASE_*`. |
@@ -201,17 +201,17 @@ flowchart LR
 | `tests/unit/home.test.ts` | главная: ID-ключ, плитки, карточка счёта. |
 | `tests/unit/pages.test.ts` | маршруты и состояния экранов. |
 | `tests/unit/states.test.ts` | скелетоны, пустота и ошибки. |
-| `tests/unit/screen-state.test.ts` | разбор `?state=`. |
+| `tests/unit/screen-state.test.ts` | разбор `?state=` и `?llm=`. |
 | `tests/unit/payments-validation.test.ts` | сумма, ноль, знаки после запятой, комментарий. |
 | `tests/unit/barcode.test.ts` | детерминированность штрих-кода. |
 | `tests/unit/assistant.test.ts` | контекст, проверка вопроса, передача данных в LLM. |
-| `tests/unit/llm-client.test.ts` | клиент LLM: нет настроек, успешный ответ, HTTP-ошибка, пустой ответ. |
+| `tests/unit/llm-client.test.ts` | клиент LLM: нет настроек, успешный ответ, HTTP-ошибка, таймаут, пустой ответ. |
 | `tests/e2e/helpers.ts` | вход, чтение остатка, создание платежа, уникальный комментарий. |
 | `tests/e2e/start.spec.ts` | публичные экраны и `/api/health`. |
 | `tests/e2e/payments-public.spec.ts` | `/payments` без входа. |
 | `tests/e2e/payments-auth.spec.ts` | вход, CRUD, лимит суммы, подтверждение, чужие данные. |
 | `tests/e2e/payments-stale.spec.ts` | регрессия BUG-1: устаревшая форма. |
-| `tests/e2e/assistant.spec.ts` | помощник: ответ и ошибка через перехват `/api/assistant`. |
+| `tests/e2e/assistant.spec.ts` | помощник: ответ, ошибка через перехват `/api/assistant`, состояния `?llm=` без запроса. |
 | `tests/evals/cases.ts` | 10 запросов и программные критерии. |
 | `tests/evals/env.ts` | загрузка `.env.local` для eval-прогона. |
 | `tests/evals/llm.eval.test.ts` | прогон набора и запись `docs/llm-eval-results.json`. |
@@ -233,6 +233,8 @@ flowchart LR
 **Почему LLM вызывается на сервере?** Ключ `LLM_API_KEY` не начинается с `NEXT_PUBLIC_`, поэтому не попадает в бандл. Браузер отправляет вопрос на `/api/assistant`, сервер проверяет сессию, собирает контекст счёта и только потом идёт в бесплатный OpenAI-совместимый API.
 
 **Почему в контекст LLM не попадают карты и чужие данные?** `buildAccountContext` берёт только отель, номер, гостя, баланс, остаток, срок и последние пять платежей. Карта в приложении не хранится, RLS не отдаёт чужие строки.
+
+**Почему у помощника состояния по адресу?** `/payments?llm=loading|error|timeout` передаёт `preview` в `AssistantPanel`: форма отключается, запрос в `/api/assistant` не уходит, а ожидание, ошибка и таймаут видны без ожидания реального сбоя модели. Настоящий таймаут в `lib/llm/client.ts` (`AbortSignal.timeout(30_000)`) возвращает код `timeout`, маршрут отвечает HTTP 504.
 
 **Почему eval-набор отдельно от `npm test`?** `npm test` должен быть быстрым и работать без сети и ключей. `npm run test:evals` — отдельный прогон с реальной моделью; без ключа он честно падает, а не подменяет ответ заглушкой.
 

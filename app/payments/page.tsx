@@ -9,6 +9,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { Button } from "@/components/ui/button";
 import { getProfile, roleLabel } from "@/lib/auth/profile";
 import { listMyAccounts, listPayments } from "@/lib/payments/queries";
+import { readLlmState } from "@/lib/screen-state";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatMoney } from "@/lib/trip-account/calc";
 
@@ -23,9 +24,10 @@ const savedMessages: Record<string, string> = {
 export default async function PaymentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; llm?: string }>;
 }) {
   const params = await searchParams;
+  const llmPreview = readLlmState(params.llm);
   const supabase = await createClient();
   const profile = await getProfile(supabase);
 
@@ -78,7 +80,7 @@ export default async function PaymentsPage({
             Спросите об остатке, сроке или статусе платежа. Ответ строится
             только по данным вашего счёта.
           </p>
-          <AssistantPanel />
+          <AssistantPanel preview={llmPreview} />
         </section>
       ) : null}
 

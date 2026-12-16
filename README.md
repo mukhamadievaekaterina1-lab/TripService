@@ -109,20 +109,34 @@ npx --yes supabase db query --remote --file supabase/reset-demo.sql --yes
 
 `NEXT_PUBLIC_*` вшиваются в бандл на этапе сборки: после изменения этих переменных в Vercel нужен Redeploy без кеша. `LLM_*` читаются только на сервере (`lib/llm/client.ts`) и без префикса `NEXT_PUBLIC_` не попадают в браузерный бандл. Без них страница платежей работает, а помощник отвечает понятной ошибкой «Помощник не настроен». Бесплатные варианты провайдера и точные значения `LLM_*` — в [docs/llm-evals.md](docs/llm-evals.md#бесплатный-провайдер).
 
-## Supabase: миграции и тестовые данные
+## Supabase: подъём на своём проекте
 
-Проект Supabase: `hbksviujsyayrcannoui`. Схема — в `supabase/migrations/`, тестовые данные — в `supabase/seed.sql`, описание таблиц и RLS — в [docs/schema.md](docs/schema.md) и [docs/security.md](docs/security.md).
+Для проверки и записи демо база поднимается на **своём временном проекте** Supabase — доступ к прод-проекту автора не нужен. Схема лежит в `supabase/migrations/`, тестовые данные — в `supabase/seed.sql`, описание таблиц и RLS — в [docs/schema.md](docs/schema.md) и [docs/security.md](docs/security.md).
 
-```text
-npx --yes supabase login
-npx --yes supabase link --project-ref hbksviujsyayrcannoui
-npx --yes supabase migration list --remote
-npx --yes supabase db push --remote
-```
+1. **Создайте проект.** Откройте https://supabase.com/dashboard → **New project** → задайте название и пароль базы, выберите регион и дождитесь статуса Active. `ref` проекта виден в адресе панели: `https://supabase.com/dashboard/project/<ref>` (или Project Settings → General → Reference ID).
+2. **Пропишите ключи в `.env.local`.** Project Settings → API (Data API): скопируйте **Project URL** и **publishable key** (начинается с `sb_publishable_`; секретный `service_role` не нужен) и заполните имена из `.env.example`:
+   ```text
+   NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+3. **Примените миграции к своему проекту.**
+   ```text
+   npx --yes supabase login
+   npx --yes supabase link --project-ref <свой-ref>
+   npx --yes supabase migration list --remote
+   npx --yes supabase db push --remote
+   ```
+   `migration list --remote` покажет четыре версии из `supabase/migrations/` в колонке Local; после `db push` они появятся и в Remote. В CLI 3.6.0 `migration list` и `db push` по умолчанию целятся в локальную базу (`127.0.0.1:54322`), поэтому флаг `--remote` обязателен — иначе `ECONNREFUSED`, даже когда проект слинкован. Если схему ранее применяли через SQL Editor и история пуста, её выравнивает `npx --yes supabase migration repair --status applied --remote <версии>`.
+4. **Создайте трёх тестовых пользователей.** Dashboard → Authentication → Users → **Add user** → **Create new user**: `tourist1@keyin.test`, `tourist2@keyin.test`, `admin@keyin.test`. Пароли придумайте свои (минимум 6 символов) и храните только локально. Включите **Auto Confirm User**, иначе вход не сработает: письмо на домен `.test` не дойдёт. Триггер `handle_new_user` создаст профили с ролью `tourist`.
+5. **Загрузите тестовые данные.** Dashboard → SQL Editor → New query → вставьте содержимое `supabase/seed.sql` → **Run**. Либо из терминала в слинкованном проекте:
+   ```text
+   npx --yes supabase db query --remote --file supabase/seed.sql --yes
+   ```
+   `seed.sql` падает с понятным сообщением, если кого-то из трёх пользователей нет. Он заполняет отель Hilton, номер 711, бронь, счёт, платёж 500 $ и назначает `admin@keyin.test` администратором отеля. Остатки после seed: у `tourist1@keyin.test` — 60 $, у `tourist2@keyin.test` — 120 $.
+6. **Запустите и войдите.** `npm run dev` → http://localhost:3000/login → `tourist1@keyin.test` со своим паролем → на `/payments` видны остаток 60 $ и платежи; `admin@keyin.test` видит платежи гостей Hilton. Для живого ответа помощника добавьте `LLM_*` по [docs/llm-evals.md](docs/llm-evals.md#бесплатный-провайдер); превью-состояния `?llm=` работают и без ключа.
+7. **Для e2e** впишите те же email и пароли в `.env.local` в переменные `E2E_*` (имена — в таблице выше). Демо-состояние возвращает `supabase/reset-demo.sql` через SQL Editor или `npx --yes supabase db query --remote --file supabase/reset-demo.sql --yes` после `link`.
 
-В CLI 3.6.0 `migration list` и `db push` по умолчанию целятся в локальную базу (`127.0.0.1:54322`). Флаг `--remote` обязателен, иначе команда падает с `ECONNREFUSED`, даже когда проект слинкован. Историю миграций при необходимости выравнивает `npx --yes supabase migration repair --status applied --remote <версии>`.
-
-Тестовые пользователи создаются вручную в Supabase → Authentication → Users: `tourist1@keyin.test` (остаток 60 $), `tourist2@keyin.test` (120 $), `admin@keyin.test` (администратор Hilton). Пароли хранятся только локально.
+Прод-стенд использует отдельный проект Supabase автора; его URL, ключ и `LLM_*` заданы в Vercel → Environment Variables и локальном `.env.local`, в репозиторий не коммитятся.
 
 ## Маршруты
 
@@ -133,7 +147,7 @@ npx --yes supabase db push --remote
 | `/account/pay` | все | оплата остатка на моках |
 | `/booking` | все | бронирование и штрих-код на моках |
 | `/login` | все | вход по email и паролю |
-| `/payments` | турист, администратор | турист видит свои платежи, администратор — платежи своего отеля |
+| `/payments` | турист, администратор | турист видит свои платежи и помощника (`?llm=` — состояния помощника), администратор — платежи своего отеля |
 | `/payments/new` | турист | создать платёж по остатку |
 | `/payments/[id]/edit` | турист | изменить или удалить платёж в статусе «Ожидает» |
 | `/api/health` | все | серверный маршрут для проверки Network |
@@ -143,7 +157,7 @@ npx --yes supabase db push --remote
 
 ## Состояния экранов
 
-Каждое состояние моков включается параметром адреса `?state=`. Без параметра экран показывает успех; у формы оплаты без параметра — сама форма.
+Каждое состояние моков включается параметром адреса `?state=`. Без параметра экран показывает успех; у формы оплаты без параметра — сама форма. У помощника на `/payments` свои превью-состояния по параметру `?llm=` — они показывают панель без вызова модели.
 
 | Экран | Состояния | Адрес включения |
 | --- | --- | --- |
@@ -163,10 +177,15 @@ npx --yes supabase db push --remote
 | | загрузка | `/booking?state=loading` |
 | | пусто | `/booking?state=empty` |
 | | ошибка | `/booking?state=error` |
+| Помощник на `/payments` | ожидание | `/payments?llm=loading` |
+| | ошибка | `/payments?llm=error` |
+| | таймаут | `/payments?llm=timeout` |
 
 Пустого состояния у оплаты нет по смыслу: экран всегда открывается для конкретного счёта. В пустоте и ошибке на каждом экране есть кнопка — «Повторить», «Открыть бронирование» или «Вернуться на главную».
 
-Скриншоты всех состояний лежат в `docs/screens/`, имя — `<экран>-<состояние>-<ширина>.png`.
+Состояния помощника видны вошедшему туристу, у которого есть счёт (панель показывается только тогда). В режиме `?llm=` форма отключена и запрос в `/api/assistant` не уходит: `loading` показывает «Спрашиваем…» и статус «Помощник готовит ответ…», `error` — ошибку сервера, `timeout` — сообщение «Сервис модели не ответил вовремя. Попробуйте ещё раз.». Без параметра панель работает обычно; реальный таймаут запроса к модели (`AbortSignal.timeout(30_000)` в `lib/llm/client.ts`) возвращает код `timeout` и HTTP 504.
+
+Скриншоты состояний моков лежат в `docs/screens/`, имя — `<экран>-<состояние>-<ширина>.png`.
 
 ## Карта репозитория
 

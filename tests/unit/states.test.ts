@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { AccountScreen } from "@/app/account/account-screen";
 import { PayScreen } from "@/app/account/pay/pay-screen";
 import { BookingScreen } from "@/app/booking/booking-screen";
+import { AssistantPanel } from "@/components/assistant-panel";
 
 function render(element: React.ReactElement): string {
   return renderToStaticMarkup(element).replace(/\u00A0/g, " ");
@@ -60,4 +61,24 @@ test("ошибка бронирования после оплаты возвра
   );
 
   expect(html).toContain('href="/booking?paid=1"');
+});
+
+test("помощник: ожидание, ошибка и таймаут показываются без запроса к модели", () => {
+  const loading = render(createElement(AssistantPanel, { preview: "loading" }));
+  expect(loading).toContain("Спрашиваем…");
+  expect(loading).toContain("Помощник готовит ответ…");
+  expect(loading).toMatch(/<button[^>]*disabled/);
+
+  const error = render(createElement(AssistantPanel, { preview: "error" }));
+  expect(error).toContain('role="alert"');
+  expect(error).toContain("Помощник не смог ответить. Попробуйте ещё раз.");
+
+  const timeout = render(createElement(AssistantPanel, { preview: "timeout" }));
+  expect(timeout).toContain('role="alert"');
+  expect(timeout).toContain("Сервис модели не ответил вовремя");
+
+  const normal = render(createElement(AssistantPanel));
+  expect(normal).toContain("Спросить");
+  expect(normal).not.toContain('role="alert"');
+  expect(normal).not.toContain("Помощник готовит ответ…");
 });

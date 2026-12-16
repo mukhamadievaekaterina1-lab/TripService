@@ -4,6 +4,7 @@ import { callLlm, isLlmConfigured } from "@/lib/llm/client";
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("клиент LLM", () => {
@@ -80,6 +81,34 @@ describe("клиент LLM", () => {
       ok: false,
       code: "request_failed",
     });
+  });
+
+  it("таймаут запроса возвращает code timeout, а не общий request_failed", async () => {
+    vi.stubEnv("LLM_API_URL", "https://example.test/v1/chat/completions");
+    vi.stubEnv("LLM_API_KEY", "test-key");
+    vi.stubEnv("LLM_MODEL", "test-model");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new DOMException(
+          "The operation was aborted due to timeout",
+          "TimeoutError",
+        );
+      }),
+    );
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await callLlm({
+      system: "system",
+      messages: [{ role: "user", content: "question" }],
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      code: "timeout",
+      error: "Сервис модели не ответил вовремя. Попробуйте ещё раз.",
+    });
+    expect(log).toHaveBeenCalledWith("LLM request timed out");
   });
 
   it("пустой content считается пустым ответом", async () => {
