@@ -84,7 +84,7 @@ flowchart LR
 | `vitest.config.ts` | юнит-тесты из `tests/unit`. |
 | `vitest.evals.config.ts` | отдельный прогон LLM-evals из `tests/evals`. |
 | `playwright.config.ts` | E2E, чтение `.env.local`, сервер на 3100. |
-| `proxy.ts` | обновляет сессию Supabase и закрывает `/payments` до рендера. |
+| `proxy.ts` | обновляет сессию Supabase и закрывает `/payments` до рендера; без `NEXT_PUBLIC_SUPABASE_*` (CI) не создаёт клиент и пускает публичные маршруты. |
 | `components.json` | настройки генератора shadcn/ui. |
 | `instrumentation.ts` | подключает Sentry для Node и Edge рантаймов. |
 | `instrumentation-client.ts` | Sentry в браузере. |
@@ -173,7 +173,7 @@ flowchart LR
 | `lib/screen-state.ts` | разбор `?state=` и допустимые состояния; `readLlmState` для `?llm=`. |
 | `lib/supabase/client.ts` | браузерный клиент Supabase. |
 | `lib/supabase/server.ts` | серверный клиент Supabase с cookies. |
-| `lib/supabase/env.ts` | `getSupabaseEnv()`: чтение и проверка `NEXT_PUBLIC_SUPABASE_*` при создании клиента (не при импорте). |
+| `lib/supabase/env.ts` | `readSupabaseEnv()` и `getSupabaseEnv()`: чтение и проверка `NEXT_PUBLIC_SUPABASE_*` при создании клиента (не при импорте). |
 | `lib/trip-account/types.ts` | типы моков счёта и платежа. |
 | `lib/trip-account/mock.ts` | демо-данные счёта, карты и брони. |
 | `lib/trip-account/calc.ts` | деньги, остаток, нехватка, даты, форматирование. |
