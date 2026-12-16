@@ -18,9 +18,9 @@ export interface LlmRequest {
   maxTokens?: number;
 }
 
-// Один клиент для бесплатных OpenAI-совместимых API: OpenRouter, Groq,
-// Gemini, Mistral, локальный Ollama. Провайдер меняется переменными,
-// а не кодом, поэтому ключ и адрес не зашиты в репозиторий.
+// Один клиент для бесплатных OpenAI-совместимых API: Cloudflare Workers AI,
+// Gemini, SambaNova, OpenRouter, Groq, локальный Ollama. Провайдер меняется
+// переменными, а не кодом, поэтому ключ и адрес не зашиты в репозиторий.
 export function isLlmConfigured(): boolean {
   return Boolean(
     process.env.LLM_API_URL &&
