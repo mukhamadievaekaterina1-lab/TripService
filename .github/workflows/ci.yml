@@ -5,6 +5,19 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # Полный E2E требует реальные Supabase-переменные и тестовых пользователей.
+      # Значения задаются в GitHub → Settings → Secrets and variables → Actions,
+      # в репозиторий не попадают. В fork-PR секретов нет — сценарные тесты
+      # честно помечаются skipped, публичные проверки выполняются.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      E2E_TOURIST_EMAIL: ${{ secrets.E2E_TOURIST_EMAIL }}
+      E2E_TOURIST_PASSWORD: ${{ secrets.E2E_TOURIST_PASSWORD }}
+      E2E_TOURIST2_EMAIL: ${{ secrets.E2E_TOURIST2_EMAIL }}
+      E2E_TOURIST2_PASSWORD: ${{ secrets.E2E_TOURIST2_PASSWORD }}
+      E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,6 +29,20 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Проверить, что для полного E2E заданы секреты
+        if: github.event_name == 'push'
+        run: |
+          missing=0
+          for name in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            E2E_TOURIST_EMAIL E2E_TOURIST_PASSWORD \
+            E2E_TOURIST2_EMAIL E2E_TOURIST2_PASSWORD \
+            E2E_ADMIN_EMAIL E2E_ADMIN_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name не задан в GitHub Actions secrets"
+              missing=1
+            fi
+          done
+          exit $missing
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -80,7 +80,7 @@ npm run test:evals
 
 CI (`.github/workflows/ci.yml`) выполняет те же шаги на push и pull request. E2E поднимает отдельный сервер на 3100 и не мешает `npm run dev` на 3000.
 
-Сценарные тесты входят под тестовыми пользователями и читают `E2E_*` из `.env.local` или `.env.e2e`. Без этих переменных (например, в CI) сценарные тесты помечаются `skipped`, а публичные проверки и smoke-тест выполняются. Перед прогоном демо-состояние возвращает `supabase/reset-demo.sql`:
+Сценарные тесты входят под тестовыми пользователями и читают `E2E_*` из `.env.local` или `.env.e2e`. Для полного прогона в GitHub Actions те же значения и `NEXT_PUBLIC_SUPABASE_*` заданы в **Settings → Secrets and variables → Actions** (имена: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `E2E_TOURIST_*`, `E2E_TOURIST2_*`, `E2E_ADMIN_*`). На push workflow проверяет, что все восемь секретов заданы, и не даёт молча пропустить сценарии. В fork-PR секретов нет — сценарные тесты помечаются `skipped`, публичные проверки и smoke-тест выполняются. Перед прогоном демо-состояние возвращает `supabase/reset-demo.sql`:
 
 ```text
 npx --yes supabase db query --remote --file supabase/reset-demo.sql --yes

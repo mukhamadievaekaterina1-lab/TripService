@@ -206,7 +206,7 @@ flowchart LR
 | `tests/unit/barcode.test.ts` | детерминированность штрих-кода. |
 | `tests/unit/assistant.test.ts` | контекст, проверка вопроса, передача данных в LLM. |
 | `tests/unit/llm-client.test.ts` | клиент LLM: нет настроек, успешный ответ, HTTP-ошибка, таймаут, пустой ответ. |
-| `tests/unit/supabase-env.test.ts` | `getSupabaseEnv()`: чтение переменных и ошибка при их отсутствии. |
+| `tests/unit/supabase-env.test.ts` | `readSupabaseEnv()` и `getSupabaseEnv()`: чтение переменных, `null` и ошибка при их отсутствии. |
 | `tests/e2e/helpers.ts` | вход, чтение остатка, создание платежа, уникальный комментарий. |
 | `tests/e2e/start.spec.ts` | публичные экраны и `/api/health`. |
 | `tests/e2e/payments-public.spec.ts` | `/payments` без входа. |
@@ -230,6 +230,8 @@ flowchart LR
 **Почему `proxy.ts` и `payments/layout.tsx` проверяют вход дважды?** `proxy` обновляет cookies и не пускает на `/payments` до рендера; layout повторно проверяет профиль на сервере, потому что middleware — не единственная точка входа.
 
 **Почему `updatePayment` проверяет пустой массив?** PostgREST при RLS-фильтре отвечает `200 []`, а не ошибкой. Пустой массив — это «0 строк изменено», то есть ошибка, а не успех. Это BUG-1.
+
+**Почему в CI раньше было 12 skipped, а теперь полный прогон?** Сценарные тесты читают `E2E_*`; в GitHub Actions секретов не было, поэтому они честно пропускались. Теперь workflow получает `NEXT_PUBLIC_SUPABASE_*` и `E2E_*` из GitHub Secrets, а на push отдельный шаг проверяет, что все восемь значений заданы. Полный прогон — 15 тестов; в fork-PR секретов нет, там сценарии остаются skipped.
 
 **Почему LLM вызывается на сервере?** Ключ `LLM_API_KEY` не начинается с `NEXT_PUBLIC_`, поэтому не попадает в бандл. Браузер отправляет вопрос на `/api/assistant`, сервер проверяет сессию, собирает контекст счёта и только потом идёт в бесплатный OpenAI-совместимый API.
 
@@ -262,8 +264,9 @@ flowchart LR
 3. Применить миграции и `seed.sql`; проверить `rowsecurity = true` у семи таблиц.
 4. `npm run typecheck`, `npm test`, `npm run build`.
 5. `npx playwright install chromium`, `npm run test:e2e`.
-6. Добавить `LLM_API_URL`, `LLM_API_KEY` и `LLM_MODEL` по таблице бесплатных провайдеров, выполнить `npm run test:evals`.
-7. Проверить прод: вход, создание платежа, подтверждение админом, помощник.
-8. Проверить Vercel: Settings → Git, Domains, env, автодеплой.
-9. Проверить журнал: `DECISIONS.md` по КТ-1…КТ-4, `docs/llm-evals.md`, `docs/bugs.md`.
-10. Передать тестовые аккаунты и пароли личным сообщением, не в репозитории.
+6. В GitHub → Settings → Secrets and variables → Actions задать `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `E2E_TOURIST_*`, `E2E_TOURIST2_*`, `E2E_ADMIN_*`; после push убедиться, что workflow `verify` прогнал все 15 E2E без skipped.
+7. Добавить `LLM_API_URL`, `LLM_API_KEY` и `LLM_MODEL` по таблице бесплатных провайдеров, выполнить `npm run test:evals`.
+8. Проверить прод: вход, создание платежа, подтверждение админом, помощник.
+9. Проверить Vercel: Settings → Git, Domains, env, автодеплой.
+10. Проверить журнал: `DECISIONS.md` по КТ-1…КТ-4, `docs/llm-evals.md`, `docs/bugs.md`.
+11. Передать тестовые аккаунты и пароли личным сообщением, не в репозитории.
